@@ -713,11 +713,11 @@ const fixesOf=(d,t)=>(Array.isArray(d?.fixes)?d.fixes:[]).filter(f=>f&&typeof f.
 function moneyIn(t){const o=new Set,U={만:1e4,천:1e3,백:100};for(const m of t.matchAll(/(\d[\d,]*(?:\.\d+)?)\s*(만|천)?\s*(?:(\d+)\s*(천|백))?/g))o.add(String(Math.round(+m[1].replace(/,/g,'')*(U[m[2]]||1)+(m[3]?m[3]*U[m[4]]:0))));
  for(const w of t.match(/[일이삼사오육칠팔구만천백]*[만천백]\s*원/g)||[]){let n=0,d=0;for(const c of w){const i='일이삼사오육칠팔구'.indexOf(c);if(i>=0)d=i+1;else if(U[c]){n+=(d||1)*U[c];d=0}}o.add(String(n))}return o}
 /* 글에 없으면 못 쓰는 말: 확인 안 된 자랑이나 효능 */
-const RISK=/최고|최초|1위|유일|100\s*%|무첨가|무설탕|천연|유기농|수제|국내산|국산|효능|건강|다이어트|면역|치료|예방|할인|무료|공짜/g;
+const RISK=/신선|정성|전통|고소|부드러|부드럽|쫄깃|바삭|촉촉|새콤|갓 |직접 만|최고|최초|1위|유일|100\s*%|무첨가|무설탕|천연|유기농|수제|국내산|국산|효능|건강|다이어트|면역|치료|예방|할인|무료|공짜/g;
 /* 규칙으로 읽은 것(x)에 AI가 읽은 것(d)을 얹음. 글에 정말 있는 것만 받음 */
 function mergeAI(x,d,t){if(!d)return x;const sq=s=>String(s||'').replace(/\s+/g,''),T=sq(t),has=s=>sq(s)&&T.includes(sq(s)),won1=moneyIn(t);
  const M=(Array.isArray(d.menus)?d.menus:[]).map(m=>({n:has(m?.name)&&m.name.length<=20?m.name.trim():'',p:won1.has(String(m?.price||'').replace(/\D/g,''))?String(m.price).replace(/\D/g,''):''})).filter(m=>m.n||m.p).slice(0,3);
- if(M.length)x.menus=M;if(has(d.shop))x.shop=d.shop.trim();const mo=MOODS.find(m=>m[0]===d.mood);if(mo)x.mood=mo;if(typeof d.say==='string')x.say=has(d.say)&&d.say.length<=40?d.say.trim():'';
+ if(M.length)x.menus=M;if(has(d.shop))x.shop=d.shop.trim();const mo=MOODS.find(m=>m[0]===d.mood);if(mo)x.mood=mo;if(typeof d.say==='string')x.say=has(d.say)&&d.say.length<=40&&!/(하게|해|바꿔|만들어|넣어|써|느낌으로)\s*(주세요|줘요?)|싶(게|어요)/.test(d.say)?d.say.trim():'';
  const L=[...new Set((Array.isArray(d.lines)?d.lines:[]).filter(l=>typeof l==='string').map(l=>l.trim()))].filter(l=>l.length>=4&&l.length<=26&&!/[<>{}]/.test(l)&&!(l.match(RISK)||[]).some(w=>!t.includes(w))&&![...moneyIn(l)].some(n=>!won1.has(n)));
  if(L.length)x.lines=L;x.fixes=fixesOf(d,t);x.ai=true;return x}
 const fixText=(s,F)=>F.reduce((a,f)=>a.split(f.from).join(f.to),s||'');

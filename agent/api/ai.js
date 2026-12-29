@@ -1,18 +1,30 @@
 /* 챗봇 AI를 부르는 서버 코드 (Vercel). 키는 여기 적지 말고 Vercel 환경 변수 GEMINI_API_KEY에 넣기
-   다른 AI로 바꾸기: callAI() 하나만 새로 쓰면 됨. 지시문과 모양(schema)을 받아서 JSON을 돌려주면 끝
+   다른 AI로 바꾸기: callOne() 하나만 새로 쓰면 됨. 지시문과 모양(schema)을 받아서 JSON을 돌려주면 끝
    AI가 안 되면 화면이 알아서 규칙으로 돌아감 */
-const MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+/* 앞에서부터 씀. 붐비거나(503) 무료 사용량이 끝나면(429) 다음 모델로 넘어감 */
+const MODELS = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite,gemini-3.8-flash,gemini-3.1-flash-lite,gemini-3.6-flash').split(',').map(m => m.trim());
 
 async function callAI(system, text, schema) {
+  const end = Date.now() + 12000; let last;
+  for (const model of MODELS) {
+    const left = end - Date.now(); if (left < 1500) break;
+    try { return await callOne(model, system, text, schema, Math.min(left, 5000)); }
+    catch (e) { last = e; console.error('AI 오류', model, e.status || e.name); if ([400, 401, 403].includes(e.status)) break; }
+  }
+  throw last;
+}
+
+async function callOne(model, system, text, schema, ms) {
   const r = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY, 'Api-Revision': '2026-05-20' },
     body: JSON.stringify({
-      model: MODEL, store: false, system_instruction: system, input: text,
-      generation_config: { thinking_level: 'low' },
+      model, store: false, system_instruction: system, input: text,
+      /* 3.8은 minimal을 못 씀 */
+      generation_config: { thinking_level: model.includes('3.8') ? 'low' : 'minimal' },
       response_format: { type: 'text', mime_type: 'application/json', schema }
     }),
-    signal: AbortSignal.timeout(12000)
+    signal: AbortSignal.timeout(ms)
   });
   if (!r.ok) throw Object.assign(new Error('AI ' + r.status), { status: r.status });
   const d = await r.json();
@@ -31,7 +43,7 @@ menus: 글에 나온 디저트나 음료를 3개까지. name은 글에 적힌 �
 shop: 가게 이름이 적혀 있으면 그대로, 없으면 빈 문자열.
 mood: 글에 어울리는 손님이나 분위기 하나. 알 수 없으면 "누구나".
 say: 포스터에 그대로 넣으려고 쓴 홍보 문장이 있으면 그대로, 부탁하는 말이나 없으면 빈 문자열.
-lines: 포스터에 넣을 짧은 한국어 문구 3개. 각각 6~20자, 서로 다르게, 메뉴와 분위기에 맞게. 글에 없는 재료, 맛, 원산지, 수제, 효능, 할인, 순위는 쓰지 않는다. 이모지와 따옴표도 쓰지 않는다.
+lines: 포스터에 넣을 짧은 한국어 문구 3개. 각각 6~20자, 서로 다르게, 메뉴와 분위기에 맞게. 글에 없는 재료, 맛과 식감(고소한, 부드러운 등), 신선함, 정성, 전통, 원산지, 수제, 효능, 할인, 순위는 쓰지 않는다. 대신 함께하는 순간, 쉬어 가는 시간, 부스로 오라는 말처럼 확인이 필요 없는 말을 쓴다. 이모지와 따옴표도 쓰지 않는다.
 ${SPELL}`,
     schema: obj({ menus: list(obj({ name: str, price: str })), shop: str, mood: { type: 'string', enum: ['젊은 손님', '아이와 가족', '고급스러운 느낌', '누구나'] }, say: str, lines: list(str), fixes: FIXES })
   },
@@ -57,5 +69,5 @@ module.exports = async (req, res) => {
   const t = b && Object.hasOwn(TASKS, b.task) && TASKS[b.task], text = b && typeof b.text === 'string' ? b.text.trim() : '';
   if (!t || !text || text.length > 400) return end(400, { no: 'input' });
   try { return end(200, await callAI(t.system, text, t.schema)); }
-  catch (e) { console.error('AI 오류', e.status || e.name); return end(e.status === 429 ? 429 : 502, { no: 'ai' }); }
+  catch (e) { return end(e.status === 429 ? 429 : 502, { no: 'ai' }); }
 };
