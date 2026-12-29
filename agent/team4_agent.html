@@ -159,8 +159,8 @@ html:has(#rec:not([hidden])){scrollbar-width:thin;scrollbar-color:#b4bac6 transp
 /* 다 그려지기 전에는 단색 대신 하얀 종이, 그려지면 살며시 나타남 */
 #rec [data-pic]{background:#fbfcfd!important}
 .grid .card{align-self:start}
-#priv{margin-top:10px;font-size:14px;color:#5a5d66}#priv[hidden],#spell[hidden]{display:none}#pick:has(#work:not([hidden])) #priv{display:none}
-#spell{position:relative;z-index:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;width:max-content;max-width:100%;margin:8px auto 0;padding:8px 18px;border-radius:22px;background:#fff7da;font-size:15px}#spell s,#talkSay s{color:#8a3b2c}
+#priv{margin-top:10px;font-size:14px;color:#5a5d66}#priv[hidden]{display:none}#pick:has(#work:not([hidden])) #priv{display:none}
+#talkSay s{color:#8a3b2c}
 /* 사진으로 / 그림으로, 읽은 내용, AI가 하는 일 */
 .segRow{display:flex;justify-content:center;margin-top:12px}.right .segRow,.files .segRow{justify-content:flex-start;margin:0 0 14px}
 .seg{display:inline-flex;gap:3px;padding:4px;border-radius:99px;background:#fff;box-shadow:0 8px 20px -14px rgb(23 22 22/.45),0 0 0 1px rgb(23 22 22/.07)}.seg button{min-height:36px;padding:0 18px;border-radius:99px;font-size:15px;font-weight:600;color:#5a5d66}.seg button:hover{background:#f1f2f5}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
@@ -334,7 +334,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{-webkit-tap-highli
 </section>
 <section id="rec" hidden>
  <div class="recTop"><div class="set"><button class="pill" id="recBack">← 다시 적기</button></div><h1 id="recH" tabindex="-1"></h1><div class="set" role="group" aria-label="보기 방식"><button class="pill" data-view="arc" aria-pressed="true">둘러보기</button><button class="pill" data-view="grid" aria-pressed="false">한눈에 보기</button></div></div>
- <dl id="recGot"></dl><div id="spell" role="status" hidden></div><form id="recAsk"></form>
+ <dl id="recGot"></dl><form id="recAsk"></form>
  <div id="show" class="arc"><div id="recs"><div id="ring" role="group" aria-label="시안 목록, 왼쪽 오른쪽 화살표로 넘기기"></div></div>
  <div class="bar"><p id="prog" role="status"></p><div class="nav"><button data-d="-1" aria-label="왼쪽으로 넘기기">←</button><p id="info" role="status"></p><button data-d="1" aria-label="오른쪽으로 넘기기">→</button></div><button class="go" id="newOpen" aria-expanded="false" aria-controls="newBox">새 시안 만들기</button></div></div>
  <form id="newBox" hidden></form>
@@ -571,7 +571,7 @@ const settle=(p,v)=>{let g=Math.round(pos+v*.3);if(g===p&&Math.abs(pos-p)>.12&&v
 /* 가운데 포스터를 누르면 그 디자인으로, 옆 포스터를 누르면 가운데로 */
 function tapCard(b){if(moved)return;if(S.view!=='arc')return use(+b.dataset.i);const d=Math.round(wrap(cards.indexOf(b)-(goal??pos)));d?go(d):use(+b.dataset.i)}
 function view(v){S.view=v;$('#show').className=v;$$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));if(v!=='arc'&&goal!==null){pos=goal;goal=null;vel=0}wsize()}
-function use(i){Object.assign(S,style(i));S.pick=i;$('#pick').hidden=$('#rec').hidden=true;$('#make').hidden=false;S.open=0;S.sel='title';S.mark=0;S.cat='';talkNew();files();strip();draw();scrollTo(0,0)}
+function use(i){Object.assign(S,style(i));S.pick=i;$('#pick').hidden=$('#rec').hidden=true;$('#make').hidden=false;S.open=0;S.sel='title';S.mark=0;S.cat='';talkNew();openSpell();files();strip();draw();scrollTo(0,0)}
 function strip(){$('#strip').innerHTML=pool().map(i=>[DESIGNS[i],i]).map(([g,i])=>`<button data-s="${i}" aria-label="${g[0]} 시안으로 바꾸기" title="${g[0]}" aria-pressed="${i===S.pick}">${cover(i)}</button>`).join('');const b=$('#strip [aria-pressed=true]')||$('#strip button');$('#strip').scrollLeft=b.offsetLeft-$('#strip').offsetLeft-$('#strip').clientWidth/2+20}
 $('#strip').addEventListener('wheel',e=>{if(!e.deltaX){e.preventDefault();$('#strip').scrollLeft+=e.deltaY}},{passive:false});
 R.addEventListener('pointerdown',e=>{if(S.view!=='arc'||e.button||!e.isPrimary)return;const p=goal??pos;dn={id:e.pointerId,x:e.clientX,p:pos,from:Math.round(p),t:performance.now(),v:0,l:pos};goal=null;moved=false;vel=0});
@@ -622,7 +622,7 @@ function print1(){if(!S.shop||isSample()){S.open=S.shop?1:0;files(true);$('#cap'
  let p=$('#pg');if(!p){p=document.createElement('style');p.id='pg';document.head.append(p)}p.textContent=`@page{size:${S.size} portrait;margin:0}`;$('#print').innerHTML=draw1();window.print()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.i!==undefined){tapCard(b)}
- else if(d.s){Object.assign(S,style(+d.s));S.pick=+d.s;S.cat='';talkNew();files();$$('#strip button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.s===S.pick));draw()}
+ else if(d.s){Object.assign(S,style(+d.s));S.pick=+d.s;S.cat='';talkNew();openSpell();files();$$('#strip button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.s===S.pick));draw()}
  else if(d.cutout){const i=+d.cutout,a=snap();b.disabled=true;b.textContent='지우는 중';setTimeout(async()=>{const no=S.menus[i].raw?rawSlots([i]):await cutSlots([i]);finish(a,no);files()},40)}
  else if(d.t!==undefined){S.title=d.t;files();draw();$$('[data-t]').find(x=>x.dataset.t===d.t)?.focus();later()}
  else if(d.view)view(d.view)
@@ -679,7 +679,7 @@ function rec(){gallery();$('#fresh').hidden=!fresh.length;$('#six').innerHTML=fr
  $('#recH').textContent=`이 ${top3.length}개를 추천해요`;
  const M=S.menus.filter(m=>m.n||m.p).map(m=>[m.n,won(m.p)].filter(Boolean).join(' ')).join(', '),P=S.menus[0];
  $('#recGot').innerHTML=`<div>${modeSeg()}</div>`+[['디저트',M],['손님',R2.mood===MOODS[3]?'':R2.mood[0]],['문구',S.title||S.sub,S.sub===S.auto&&!S.title&&!R2.say?'<button type="button" class="undo" data-copy="1">다른 문구</button>':''],['사진',S.mode==='draw'?'':P.img?(P.cut?'디저트만 땄어요':'배경까지 썼어요'):'없어서 예시 그림을 썼어요',S.mode==='photo'&&P.raw?'<button type="button" class="undo" data-bgx="1">배경 되살리기</button>':S.mode==='photo'&&P.img&&!P.cut?'<button type="button" class="undo" data-bgx="1">배경 지우기</button>':'']].filter(x=>x[1]).map(x=>`<div data-g="${x[0]}"${x[2]?' data-btn="1"':''}><dt>${x[0]}</dt><dd>${esc(x[1])}${x[2]?' '+x[2]:''}</dd></div>`).join('');
- spellBox();
+ aiNote();
  const q=S.menus.findIndex(m=>m.n&&!m.p),a=!S.menus.some(m=>m.n)?['n0','디저트 이름이 뭐예요?','예: 흑임자 푸딩']:q>=0?['p'+q,`${S.menus[q].n} 가격이 얼마예요?`,'5500']:!S.shop?['shop','가게 이름이 뭐예요?','포스터에 적을 이름']:null;
  $('#recAsk').hidden=!a;$('#recAsk').innerHTML=a?`<label>${esc(a[1])}<input type="text" name="${a[0]}" placeholder="${a[2]}" autocomplete="off"></label><button class="go">넣기</button>`:''}
 $('#ex').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('#sayText').value=b.dataset.ex;readChips();olive();$('#sayText').focus()}});
@@ -693,7 +693,7 @@ $('#say').addEventListener('submit',async e=>{e.preventDefault();e.stopPropagati
  const x=mergeAI(readSay(say),ai,say);x.small=small0;R2=x;fresh=[];DESIGNS.length=PIC.length=KEY.length=N;load(x);pick3();$('#newBox').hidden=true;$('#newOpen').setAttribute('aria-expanded',false);
  const m=x.menus.map(m=>[m.n,won(m.p)].filter(Boolean).join(' ')).join(', ');if(m)W.push(['글 읽기',m]);
  if(S.menus[0].img)W.push(['사진 보기',S.mode==='draw'?'그림 포스터라 사진은 안 넣어요':S.menus[0].cut?'디저트만 땄어요':'배경까지 써요']);
- if(ai)W.push(['맞춤법 보기',x.fixes.length?`고칠 곳 ${x.fixes.length}개`:'괜찮아요']);
+ if(ai){const k=fixesOf(x,posterText()).length;W.push(['맞춤법 보기',k?`고칠 곳 ${k}개`:'괜찮아요'])}
  W.push(['문구 쓰기',S.title||S.sub],['디자인 고르기',`${x.mood===MOODS[3]?'두루 어울리는':x.mood[0]+'에 맞는'} ${top3.length}개`]);
  const all=pool().length,need=Math.min(all,14),line=n=>st(`포스터 그리는 중 ${Math.min(n,need)}/${need}`);line(0);
  const open=()=>{w.hidden=true;$('#ex').hidden=$('#homeMode').hidden=false;go.disabled=false;$('#pick').hidden=true;$('#rec').hidden=false;rec();scrollTo(0,0);$('#recH').focus()};
@@ -723,19 +723,20 @@ function mergeAI(x,d,t){if(!d)return x;const sq=s=>String(s||'').replace(/\s+/g,
 const fixText=(s,F)=>F.reduce((a,f)=>a.split(f.from).join(f.to),s||'');
 function fixAll(F){for(const m of S.menus)m.n=fixText(m.n,F);const same=S.sub===S.auto;for(const k of ['title','sub','shop'])S[k]=fixText(S[k],F);if(same)S.auto=S.sub}
 const fixList=F=>F.map(f=>`<s>${esc(f.from)}</s> → <b>${esc(f.to)}</b>`).join(', ');
-/* 추천 화면: 고칠 곳이 있으면 물어보고 고침 */
-function spellBox(){const F=R2?.fixes||[];$('#spell').hidden=!F.length;$('#spell').innerHTML=F.length?`<span>맞춤법 ${fixList(F)}</span><button type="button" class="undo" data-spell="1">고치기</button><button type="button" class="undo" data-spell="0">그대로</button>`:'';
- $('.ruleNote').textContent=R2?.ai?'글 읽기, 문구, 맞춤법은 Gemini가, 사진에서 디저트 따기는 누끼 AI가 했어요. 디자인 추천은 정해 둔 규칙이에요.':RULE_NOTE}
+const aiNote=()=>{$('.ruleNote').textContent=R2?.ai?'글 읽기, 문구, 맞춤법은 Gemini가, 사진에서 디저트 따기는 누끼 AI가 했어요. 디자인 추천은 정해 둔 규칙이에요.':RULE_NOTE};
+const posterText=()=>[S.title,S.sub,S.shop,...S.menus.map(m=>m.n)].filter(Boolean).join('\n');
 /* 고치기 화면: 포스터에 적힌 글 전체를 봄 */
 let talkFix=[];
+const showFix=()=>{$('#talkSay').innerHTML=`맞춤법 ${fixList(talkFix)} <button type="button" class="undo" data-spell="2">고치기</button> <button type="button" class="undo" data-spell="3">그대로</button>`};
+/* 편집 화면을 열 때: 첫 글에서 찾은 맞춤법 중 포스터에 들어간 것만 보여 줌 */
+function openSpell(){talkFix=fixesOf(R2,posterText());if(talkFix.length)showFix()}
 async function talkSpell(){if(!AI.on){talkMsg([],['맞춤법 검사는 AI를 연결한 사이트 링크에서만 돼요.']);return}
- const t=[S.title,S.sub,S.shop,...S.menus.map(m=>m.n)].filter(Boolean).join('\n');if(!t){talkMsg([],['검사할 글이 없어요. 포스터에 글을 먼저 넣어 주세요.']);return}
+ const t=posterText();if(!t){talkMsg([],['검사할 글이 없어요. 포스터에 글을 먼저 넣어 주세요.']);return}
  talkMsg([],['맞춤법을 보는 중이에요…']);const d=await AI.ask('spell',t);if(!d){talkMsg([],['지금은 맞춤법 검사를 못 해요. 잠시 뒤에 다시 해 주세요.']);return}
  talkFix=fixesOf(d,t);if(!talkFix.length){talkMsg([],['고칠 곳이 없어요.']);return}
- $('#talkSay').innerHTML=`맞춤법 ${fixList(talkFix)} <button type="button" class="undo" data-spell="2">고치기</button> <button type="button" class="undo" data-spell="3">그대로</button>`}
+ showFix()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-spell]');if(!b)return;const k=b.dataset.spell;
- if(k==='1'){fixAll(R2.fixes);const i=$('#sayText');i.value=fixText(i.value,R2.fixes);R2.say=fixText(R2.say,R2.fixes)}
- if(k<'2'){R2.fixes=[];rec();if(k==='1')pics([...top3,...shown()]);($('#recAsk input')||$('#recBack')).focus({preventScroll:true});return}
+ if(R2)R2.fixes=[];
  if(k==='2'){const a=snap();fixAll(talkFix);finish(a,[])}else talkMsg([],['그대로 뒀어요.']);talkFix=[]});
 $('#priv').hidden=!AI.on;
 const other=()=>pics([],null,S.mode==='draw'?span(0,PN):span(PN,N),true);
