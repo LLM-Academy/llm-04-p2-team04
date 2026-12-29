@@ -43,9 +43,14 @@ const part = (t, title) => { const a = t.indexOf('\n## ' + title); if (a < 0) th
 let G; const guide = () => {
   if (G) return G;
   const t = read('지시문.md'), d = read('디자인설명서.md'), spell = part(t, '맞춤법');
-  return G = { read: part(t, '글 읽기와 문구') + '\n\n' + spell + '\n\n# 디자인 설명서\n' + (d.split('<!-- AI가 읽는 곳 시작 -->')[1] || d).split('<!-- AI가 읽는 곳 끝 -->')[0].trim(), spell: '포스터에 들어갈 글의 맞춤법만 본다.\n' + spell };
+  const book = '\n\n# 디자인 설명서\n' + (d.split('<!-- AI가 읽는 곳 시작 -->')[1] || d).split('<!-- AI가 읽는 곳 끝 -->')[0].trim();
+  return G = { read: part(t, '글 읽기와 문구') + '\n\n' + spell + book, edit: part(t, '말로 고치기') + book, spell: '포스터에 들어갈 글의 맞춤법만 본다.\n' + spell };
 };
+const pick = (...a) => ({ type: 'string', enum: ['그대로', ...a] });
+const COLOR = pick('그린', '옐로', '블루', '화이트', '베이지', '블루그레이', '핑크', '초코', '토마토', '라벤더', '민트', '검정', '버터', '버건디');
 const TASKS = {
+  /* 편집 화면에서 규칙이 못 알아들은 말. 여기 있는 칸만 바꿀 수 있음 */
+  edit: obj({ background: COLOR, textColor: COLOR, font: pick('세리프', '고딕', '통통·레트로', '손글씨'), design: str, parts: list(obj({ what: { type: 'string', enum: ['제목', '디저트', '가격', '메뉴 이름', '가게 이름', '짧은 설명', '작은 글자'] }, how: { type: 'string', enum: ['크게', '작게', '굵게', '얇게'] } })), title: str, sub: str, prices: list(obj({ name: str, price: str })), ask: str }),
   read: obj({ menus: list(obj({ name: str, price: str })), shop: str, mood: { type: 'string', enum: ['젊은 손님', '아이와 가족', '고급스러운 느낌', '누구나'] }, say: str, lines: words, photo: words, draw: words, fixes: FIXES }),
   spell: obj({ fixes: FIXES })
 };
@@ -67,7 +72,7 @@ module.exports = async (req, res) => {
   if (tooMany(String(req.headers['x-forwarded-for'] || '').split(',')[0])) return end(429, { no: 'many' });
   let b; try { b = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; } catch {}
   const t = b && Object.hasOwn(TASKS, b.task) && TASKS[b.task], text = b && typeof b.text === 'string' ? b.text.trim() : '';
-  if (!t || !text || text.length > 400) return end(400, { no: 'input' });
+  if (!t || !text || text.length > (b.task === 'edit' ? 800 : 400)) return end(400, { no: 'input' });
   try { return end(200, await callAI(guide()[b.task], text, t)); }
   catch (e) { if (!e.status) console.error('서버 오류', e.message); return end(e.status === 429 ? 429 : 502, { no: 'ai' }); }
 };
