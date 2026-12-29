@@ -1,5 +1,25 @@
 {
-  "functions": { "api/ai.js": { "maxDuration": 20 } },
-  "rewrites": [{ "source": "/", "destination": "/team4_agent.html" }],
-  "headers": [{ "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }]
+  "functions": {
+    "api/ai.js": {
+      "maxDuration": 20,
+      "includeFiles": "*.md"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/team4_agent.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
+  ]
 }
