@@ -51,7 +51,7 @@ const COLOR = pick('그린', '옐로', '블루', '화이트', '베이지', '블�
 const TASKS = {
   /* 편집 화면에서 규칙이 못 알아들은 말. 여기 있는 칸만 바꿀 수 있음 */
   edit: obj({ background: COLOR, textColor: COLOR, font: pick('세리프', '고딕', '통통·레트로', '손글씨'), design: str, parts: list(obj({ what: { type: 'string', enum: ['제목', '디저트', '가격', '메뉴 이름', '가게 이름', '짧은 설명', '작은 글자'] }, how: { type: 'string', enum: ['크게', '작게', '굵게', '얇게'] } })), title: str, sub: str, prices: list(obj({ name: str, price: str })), ask: str }),
-  read: obj({ menus: list(obj({ name: str, price: str })), shop: str, mood: { type: 'string', enum: ['젊은 손님', '아이와 가족', '고급스러운 느낌', '누구나'] }, say: str, titleKo: str, titleEn: str, lines: words, photo: words, draw: words, fixes: FIXES,
+  read: obj({ menus: list(obj({ name: str, price: str })), shop: str, mood: { type: 'string', enum: ['젊은 손님', '아이와 가족', '고급스러운 느낌', '누구나'] }, say: str, plan: str, titleKo: str, titleEn: str, lines: words, photo: words, draw: words, fixes: FIXES,
     /* 포스터 만들기 전에 사장님께 되물을 질문 (지시문의 "먼저 되묻기"). 화면이 아직 안 읽으면 그냥 무시됨 */
     asks: list(obj({ q: str, picks: words })) }),
   spell: obj({ fixes: FIXES })
