@@ -517,7 +517,8 @@ const DESIGNS=[['아치','arch','butter',0,0,1,'BON APPETIT'],['버건디 큰 �
 ['초록 꽉 찬 글자','giant','npres',0,4,1,'GO SWEET'],['민트 메뉴판','list','ngamda',10,4,3,'Sweet List'],
 ['버건디 세로 제목','vertical','nmuseum',13,6,1,'SWEETS'],['옐로 버터','butter','ngumi',1,4,1,'HAPPY SWEET'],
 ['검정 여백','quiet','nmyo',11,3,1,'Quiet Sweet'],['핑크 스티커','stick','nallim',6,1,3,'SWEET TIME'],
-['화이트 가격표','list','nkyobo',3,7,3,'DESSERT MENU'],['토마토 아치','arch','nrenais',8,5,1,'Hello Sweet']];
+['화이트 가격표','list','nkyobo',3,7,3,'DESSERT MENU'],['토마토 아치','arch','nrenais',8,5,1,'Hello Sweet'],
+['사진 배경','photo','nbookkm',11,0,3,'Sweet Moment']];
 const SAMPLE=[['커스터드 푸딩','5500'],['딸기 케이크','7000'],['딸기 도넛','3500'],['딸기 파르페','8000'],['모둠 마카롱','9000'],['초코칩 쿠키','3000'],['블루베리 컵케이크','4500'],['피스타치오 아이스크림','5000']];
 const S={view:'arc',open:0,size:'A4',shop:'',menus:[{},{},{}],title:'',sub:'',event:'2027 광주식품대전',date:'2027.5.20 ~ 5.23',place:'김대중컨벤션센터',booth:'',lay:'arch',f:{},b:{},k:{},sel:'title',cat:'',font:'butter',tt:'',bg:'',fg:'',c2:'',hero:0,mode:'photo',real:false,auto:''};
 const won=s=>{const d=String(s||'').replace(/\D/g,'');return d?Number(d).toLocaleString('ko-KR')+'원':''};
@@ -615,6 +616,9 @@ const cast=(d,n)=>{const L=d.it.slice(0,3),o=[];for(let i=0;i<n;i++){const m=L[i
 const lines=(d,x,y,z,o={})=>{const f=o.f||'ui',mx=o.max||520,w=o.w||700;for(const m of d.it.slice(0,3)){const t=np(m,{title:''}),l=t.reduce((s,p)=>s+width(p.t,z*(S.k[p.r]||1),S.f[p.r]||f,w,S.b[p.r]??null),0)+z*.32;z=Math.min(z,z*mx/Math.max(1,l))}return d.it.slice(0,3).map((m,i)=>tx(np(m,{title:''}),x,y+i*z*1.42,z,o.f||'ui',{max:o.max||520,w:o.w||700,a:o.a,c:o.c})).join('')};
 const star=(x,y,r,rot,c)=>`<path transform="translate(${x} ${y}) rotate(${rot}) scale(${r/100})" d="M0-100C5-60 8-34 15-26C34-38 56-50 86-52C62-30 40-14 31 0C44 16 64 32 82 56C54 46 32 36 15 28C10 50 4 72-4 100C-8 68-12 44-17 28C-36 36-58 46-88 50C-64 28-44 14-31 0C-46-14-62-28-84-54C-52-48-32-38-16-27C-10-44-6-66 0-100Z" fill="${c}"/>`;
 const tail=(d,y=1296)=>foot(d,S.fg,y);
+/* 사진 배경: 올린 사진(누끼 따기 전 원본)을 포스터 가득 깔고, 아래를 어둡게 해서 글자를 얹음. 사진이 없으면 그림을 가운데에 둠 */
+T.photo=d=>{const m=d.it[0],src=m.raw||(!m.cut&&m.img)||'',L=split(d.title,S.font),z=size(L,en(d.title)?190:150,840),g=id(),n=Math.min(3,d.it.length),y1=1150-(n-1)*52,y0=y1-(L.length-1)*z*1.06;
+ return(src?`<image href="${src}" width="1000" height="1414" preserveAspectRatio="xMidYMid slice"/>`:put(m,180,230,640))+`<linearGradient id="${g}" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset=".2" stop-color="#000" stop-opacity="0"/><stop offset=".46" stop-color="#000" stop-opacity="0"/><stop offset=".72" stop-color="#000" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity=".9"/></linearGradient><rect width="1000" height="1414" fill="url(#${g})"/>`+ev(80,112,'start')+(d.sub?sub(d,80,y0-z-52,30,{max:700}):'')+L.map((l,i)=>tx(l,80,y0+i*z*1.06,z,S.font,{max:840})).join('')+d.it.slice(0,n).map((m,i)=>tx(np(m,d),80,1218-(n-1-i)*52,40,'ui',{max:840,w:700})).join('')+foot(d)};
 Object.assign(T,{
 /* 위아래 큰 제목, 가운데 그림 셋 */
 dClub(d){const L=split(d.title,S.font),z=L.map(l=>fitz(l,250,840,S.font)),A=cast(d,3);
@@ -646,10 +650,10 @@ const DRAWS=[];
 const PN=DESIGNS.length;DESIGNS.push(...DRAWS);
 const isDraw=l=>l[0]==='d'&&/^d[A-Z]/.test(l);
 const draw1=()=>{const d=D();return`<svg class="p" viewBox="0 0 1000 1414" role="img" aria-label="${esc(d.title)} 포스터"><rect width="1000" height="1414" fill="${S.bg}"/>${T[S.lay](d)}<rect width="1000" height="1414" fill="url(#grain)" style="mix-blend-mode:soft-light"/></svg>`};
-const KEYS=['f','b','k','tt','lay','font','bg','fg','c2','hero'];
+const KEYS=['f','b','k','tt','lay','font','bg','fg','c2','hero','en','title'];
 const colOf=g=>Array.isArray(g[3])?g[3]:COLORS[g[3]];
-const style=i=>{const g=DESIGNS[i],c=colOf(g);return{f:{},b:{},k:{},tt:g[6],lay:g[1],font:g[2],bg:c[1],fg:c[2],c2:c[3],hero:g[4]}};
-function preview(i){const k=Object.fromEntries(KEYS.map(x=>[x,S[x]]));Object.assign(S,style(i));const h=draw1();Object.assign(S,k);return h}
+const style=i=>{const g=DESIGNS[i],c=colOf(g);return{f:{},b:{},k:{},tt:g[6],lay:g[1],font:g[2],bg:c[1],fg:c[2],c2:c[3],hero:g[4],en:g[8]?1:0}};
+function preview(i){const k=Object.fromEntries(KEYS.map(x=>[x,S[x]]));Object.assign(S,style(i));/* 영어 제목 시안은 미리보기에서도 영어 제목으로 */if(S.en&&!en(S.title||S.tt))S.title=S.ten||'';const h=draw1();Object.assign(S,k);return h}
 
 /* 시안 고르기 */
 const N=DESIGNS.length;/* 사진 28개 (그림은 지금 0개). 새로 만든 시안은 그 뒤에 붙음 */const span=(a,b)=>Array.from({length:b-a},(_,i)=>a+i),base0=()=>S.mode==='draw'?span(PN,N):span(0,PN),pool=()=>[...base0(),...mixed,...fresh];let cards=[];const fitText=n=>n>1?'메뉴 1~3개':'메뉴 1개';
@@ -665,7 +669,7 @@ async function raster(h){const css=(await Promise.all(Object.keys(RULE).filter(k
 const show=i=>{twPut(i);$$(`[data-pic="${i}"]`).forEach(e=>{e.classList.remove('wait');const m=e.querySelector('img');if(m)m.src=PIC[i];else e.innerHTML=`<img src="${PIC[i]}" alt="" draggable="false">`});}
 const nextPic=Q=>{if(!$('#rec').hidden&&S.view==='arc'){const k=Q.findIndex(i=>!PIC[i]&&Math.abs(wrap(ord.indexOf(i)-pos))<3);if(k>0)return Q.splice(k,1)[0]}return Q.shift()};
 /* 내용이 그대로면 이미 그린 포스터를 다시 안 그림. 글을 적는 동안 미리 그려 둬서 만들기를 누르면 바로 열림 */
-const KEY=[],keyOf=i=>JSON.stringify([DESIGNS[i],S.real,S.menus.map(m=>[m.n,m.p,!!m.cut,m.img?m.img.length+m.img.slice(-60):0]),...['title','sub','shop','event','date','place','booth'].map(k=>S[k])]);
+const KEY=[],keyOf=i=>JSON.stringify([DESIGNS[i],S.real,S.menus.map(m=>[m.n,m.p,!!m.cut,m.img?m.img.length+m.img.slice(-60):0]),...['title','sub','shop','event','date','place','booth','ten'].map(k=>S[k])]);
 async function pics(first=[],on,only,idle){const me=++job,all=only||pool(),t=all.length,Q=only?[...only]:[...new Set([...first,...all.sort((a,b)=>(b>=N)-(a>=N))])];let n=0;
  await Promise.all(Array.from({length:idle?1:only||on?3:1},async()=>{while(Q.length){while((!only||idle)&&busy())await new Promise(k=>setTimeout(k,60));if(me!==job)return;const i=idle?Q.shift():nextPic(Q),key=keyOf(i);
   if(!(PIC[i]&&KEY[i]===key)){let u=null;const h=preview(i);try{u=await raster(h);const m=new Image;m.src=u;await m.decode()}catch{}if(me!==job)return;const old=PIC[i];if(u){PIC[i]=u;KEY[i]=key;show(i);if(old)setTimeout(()=>URL.revokeObjectURL(old),2000)}else $$(`[data-pic="${i}"]`).forEach(e=>{e.classList.remove('wait');e.innerHTML=h})}else show(i);
@@ -703,7 +707,7 @@ const settle=(p,v)=>{let g=Math.round(pos+v*.3);if(g===p&&Math.abs(pos-p)>.12&&v
 /* 가운데 포스터를 누르면 그 디자인으로, 옆 포스터를 누르면 가운데로 */
 function tapCard(b){if(moved)return;if(S.view!=='arc')return use(+b.dataset.i);const d=Math.round(wrap(cards.indexOf(b)-(goal??pos)));d?go(d):use(+b.dataset.i)}
 function view(v){S.view=v;$('#show').className=v;$$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));if(v!=='arc'&&goal!==null){pos=goal;goal=null;vel=0}wsize()}
-function use(i){Object.assign(S,style(i));S.pick=i;$('#pick').hidden=$('#rec').hidden=true;$('#make').hidden=false;S.open=0;S.sel='title';S.mark=0;S.cat='';talkNew();openSpell();files();strip();draw();scrollTo(0,0);const me=S.pick;Promise.all([...new Set([S.font,...Object.values(S.f)])].filter(k=>WEBF.has(k)).flatMap(k=>[400,700].map(w=>document.fonts.load(`${w} 40px ${FONTS[k][1]}`,'가A').catch(()=>{})))).then(()=>setTimeout(()=>{if(S.pick===me&&!$('#make').hidden)showAudit(talkFix.length>0)},350))}
+function use(i){const was=S.enBy;Object.assign(S,style(i));/* 영어 제목 시안을 고르면 제목을 영어로, 다른 시안으로 옮기면 한국어로 되돌림 */if(S.en&&!en(S.title||S.tt)){setLang(false);S.enBy=1}else if(!S.en&&was){setLang(true);S.enBy=0}S.pick=i;$('#pick').hidden=$('#rec').hidden=true;$('#make').hidden=false;S.open=0;S.sel='title';S.mark=0;S.cat='';talkNew();openSpell();files();strip();draw();scrollTo(0,0);const me=S.pick;Promise.all([...new Set([S.font,...Object.values(S.f)])].filter(k=>WEBF.has(k)).flatMap(k=>[400,700].map(w=>document.fonts.load(`${w} 40px ${FONTS[k][1]}`,'가A').catch(()=>{})))).then(()=>setTimeout(()=>{if(S.pick===me&&!$('#make').hidden)showAudit(talkFix.length>0)},350))}
 function strip(){$('#strip').innerHTML=pool().map(i=>[DESIGNS[i],i]).map(([g,i])=>`<button data-s="${i}" aria-label="${g[0]} 시안으로 바꾸기" title="${g[0]}" aria-pressed="${i===S.pick}">${cover(i)}</button>`).join('');const b=$('#strip [aria-pressed=true]')||$('#strip button');$('#strip').scrollLeft=b.offsetLeft-$('#strip').offsetLeft-$('#strip').clientWidth/2+20}
 $('#strip').addEventListener('wheel',e=>{if(!e.deltaX){e.preventDefault();$('#strip').scrollLeft+=e.deltaY}},{passive:false});
 R.addEventListener('pointerdown',e=>{if(S.view!=='arc'||e.button||!e.isPrimary)return;const p=goal??pos;dn={id:e.pointerId,x:e.clientX,p:pos,from:Math.round(p),t:performance.now(),v:0,l:pos};goal=null;moved=false;vel=0});
@@ -804,7 +808,7 @@ const copies=x=>x.lines||COPY[MOODS.indexOf(x.mood)],copyOf=x=>copies(x)[0];
 /* 읽은 내용을 포스터에 넣기. 첫 화면 벽과 만들기가 같이 씀 */
 /* 예시 행사 이름·날짜·장소는 포스터에 저절로 넣지 않음 (사장님이 안 적은 날짜와 장소가 찍히지 않게). 글에 식품대전을 적었을 때만 행사 이름을 넣고, 날짜와 장소는 행사 칸에 직접 적어야 들어감 */
 const EV0={event:'2027 광주식품대전',date:'2027.5.20 ~ 5.23',place:'김대중컨벤션센터'},EVW=/식품대전/;
-function load(x){if(x.ev!==undefined){for(const k in EV0)if(S[k]===EV0[k])S[k]='';if(x.ev&&!S.event)S.event='광주식품대전'}S.menus=[0,1,2].map(i=>({n:'',p:'',...(i?{}:{img:S.menus[0].img,cut:S.menus[0].cut,raw:S.menus[0].raw}),...x.menus[i]}));if(x.shop)S.shop=x.shop;S.real=x.any;S.title='';KO=EN='';if(x.titleKo){S.title=KO=x.titleKo;EN=x.titleEn||''}else if(x.titleEn)EN=x.titleEn;
+function load(x){if(x.ev!==undefined){for(const k in EV0)if(S[k]===EV0[k])S[k]='';if(x.ev&&!S.event)S.event='광주식품대전'}S.menus=[0,1,2].map(i=>({n:'',p:'',...(i?{}:{img:S.menus[0].img,cut:S.menus[0].cut,raw:S.menus[0].raw}),...x.menus[i]}));if(x.shop)S.shop=x.shop;S.real=x.any;S.title='';S.enBy=0;S.ten=x.titleEn||'';KO=EN='';if(x.titleKo){S.title=KO=x.titleKo;EN=x.titleEn||''}else if(x.titleEn)EN=x.titleEn;
  if(!S.sub||S.sub===S.auto)S.sub=S.auto=!x.any?'':x.say||copyOf(x)}
 /* 제목은 AI가 지었으면 처음에 한국어(영어로 바꾸면 AI가 지은 영어 제목), 아니면 처음에 영어. 한국어로 바꾸면: 전에 적은 한국어 제목, 짧은 홍보 문장, 메뉴 이름, '오늘의 디저트' 순서로 넣음 */
 let KO='',EN='';function setLang(ko){const now=S.title||S.tt;if(en(now)!==ko)return;if(ko){EN=S.title;const say=R2?.say&&R2.say.length<=14&&!en(R2.say)?R2.say:'';S.title=KO||say||(S.menus[0].n&&!en(S.menus[0].n)?S.menus[0].n:'')||'오늘의 디저트';if(S.sub===S.title)S.sub=S.auto=R2?copies(R2)[0]:''}else{KO=S.title;S.title=EN;if(R2?.say===KO&&S.sub===S.auto)S.sub=S.auto=KO}}
@@ -816,9 +820,10 @@ const recs0=m=>S.mode==='draw'?DREC[MOODS.indexOf(m)]||DREC[3]:many()?MULTI:m[2]
 const recs=m=>{const a=(R2?.designs?.[S.mode]||[]).filter(n=>S.mode==='draw'||!many()||MULTI.includes(n));let L=[...new Set([...a,...recs0(m)])];const st=R2?.photo;if(st&&S.mode==='photo'){const bad=n=>{const g=DESIGNS.find(g=>g[0]===n);return g&&typeof g[3]==='number'&&bgScore(g[3],st)<-.3};L=[...L.filter(n=>!bad(n)),...L.filter(bad)]}
  /* 따뜻한 느낌이면 차가운 바탕(그린, 블루, 화이트, 블루그레이, 라벤더, 민트, 검정)을 뒤로 */
  if(m===MOODS[4]&&S.mode==='photo'){const cold=n=>{const g=DESIGNS.find(g=>g[0]===n);return g&&[0,2,3,5,9,10,11].includes(g[3])};L=[...L.filter(n=>!cold(n)),...L.filter(cold)]}
- /* 추천은 3개만: 레퍼런스 디자인 2개 + 새로 섞은 시안 1개. 섞은 것이 없으면 레퍼런스 3개 */
- return(mixNames.length?[L[0],L[1],mixNames[0]]:L).filter(Boolean).slice(0,3)};
-const WHY={'검정 여백':'까만 바탕에 여백이 넓어서 조용해 보여요','초코 클래식':'초코색 바탕이라 따뜻해 보여요','버건디 세로 제목':'세로로 선 제목이라 눈길이 가요','민트 메뉴판':'민트색 바탕에 가격이 한 줄씩 정리돼요','핑크 스티커':'핑크 바탕에 메뉴를 스티커처럼 붙여요'};
+ /* 추천은 3개, 유형이 서로 다르게: ① 누끼 + 단색 배경(레퍼런스) ② 사진 배경(사진을 올렸을 때) ③ 영어 제목(새로 섞은 시안). 해당하는 것이 없으면 레퍼런스로 채움 */
+ const P=S.menus[0],ph=S.mode==='photo'&&P.img&&(P.raw||!P.cut)?'사진 배경':'';L=L.filter(n=>n!=='사진 배경');
+ return[...new Set([L[0],ph||L[1],mixNames[0]||L[ph?1:2],L[1],L[2]].filter(Boolean))].slice(0,3)};
+const WHY={'사진 배경':'찍은 사진을 배경으로 그대로 살렸어요','검정 여백':'까만 바탕에 여백이 넓어서 조용해 보여요','초코 클래식':'초코색 바탕이라 따뜻해 보여요','버건디 세로 제목':'세로로 선 제목이라 눈길이 가요','민트 메뉴판':'민트색 바탕에 가격이 한 줄씩 정리돼요','핑크 스티커':'핑크 바탕에 메뉴를 스티커처럼 붙여요'};
 let R2=null,top3=[],fresh=[];const shown=()=>[...fresh,...ord.map((i,k)=>[i,Math.abs(wrap(k-pos))]).sort((a,b)=>a[1]-b[1]).map(a=>a[0])];
 const card3=(i,b,t)=>`<button data-rec="${i}">${cover(i)}<b>${b}</b><span>${t}</span></button>`;
 const many=()=>S.menus.filter(m=>m.n).length>1;
@@ -842,7 +847,8 @@ function mixNow(){mixed=[];mixNames=[];MIXWHY={};if(S.mode!=='photo'||!R2)return
  for(const l of lays)for(const f of F[1])for(const i of C){const c=COLORS[i];if(used.has([l,f,c[1]].join())||con(c[1],c[2])<4||l==='vertical'&&FONTS[f][3]==='손글씨')continue;all.push([l,f,i,Math.random()])}
  const out=[],n=(k,v)=>out.filter(o=>o[k]===v).length;while(out.length<3&&all.length){const cost=a=>n(0,a[0])*3+n(1,a[1])*2+n(2,a[2])*4+(st?C.indexOf(a[2])*.5:0)+a[3];all.sort((a,b)=>cost(a)-cost(b));out.push(all.shift())}
  out.forEach(([l,f,i],k)=>{const c=COLORS[i];let nm=`${c[0]} ${LAYN[l]}`;while(DESIGNS.some(g=>g[0]===nm))nm+=' 2';DESIGNS.push([nm,l,f,i,k%8,multi?3:1,F[2][k%F[2].length],`${LAYN[l]} · ${FONTS[f][0]}`]);mixed.push(DESIGNS.length-1);mixNames.push(nm);
-  MIXWHY[nm]=st?`사진 색(${st.names.join('·')})에 맞춰 ${c[0]} 바탕으로 골랐어요`:`${R2.mood===MOODS[3]?'':R2.mood[0]+'에 맞춰 '}${c[0]} 바탕과 ${FONTS[f][0]} 글씨를 섞었어요`})}
+  MIXWHY[nm]=st?`사진 색(${st.names.join('·')})에 맞춰 ${c[0]} 바탕으로 골랐어요`:`${R2.mood===MOODS[3]?'':R2.mood[0]+'에 맞춰 '}${c[0]} 바탕과 ${FONTS[f][0]} 글씨를 섞었어요`;
+  if(!k&&R2.titleKo){DESIGNS[DESIGNS.length-1][8]=1;MIXWHY[nm]=`영어 제목으로 꾸몄어요. ${c[0]} 바탕과 ${FONTS[f][0]} 글씨예요`}})}
 function pick3(){const l=recs(R2.mood);top3=l.slice(0,6).map(n=>DESIGNS.findIndex(g=>g[0]===n));/* 첫 추천이 가운데, 둘째와 셋째가 양옆, 나머지 추천은 그 바깥 */ord=[3,1,0,2,4,5].map(k=>top3[k]).filter((v,k,L)=>v>=0&&L.indexOf(v)===k);pos=Math.max(0,ord.indexOf(top3[0]));goal=null;vel=0}
 function rec(){gallery();$('#fresh').hidden=!fresh.length;$('#six').innerHTML=fresh.map(i=>card3(i,DESIGNS[i][0],DESIGNS[i][7])).join('');
  $('#recH').textContent=`이 ${top3.length}개를 추천해요`;
@@ -975,7 +981,7 @@ const FEEL=[['귀엽게',['ngumi','nallim','nkyobo','nryu'],['YUMMY TIME','SWEET
 const HUE=[['상관없음',COLORS.map((_,i)=>i)],['빨강·분홍',[8,6,13]],['노랑·베이지',[1,12,4]],['초록·민트',[0,10]],['파랑·보라',[2,9,5]],['검정·초코',[11,7]]];
 const FORM=[['디저트 크게',['circle','butter','arch','stripe','split','classic','quiet']],['글자 크게',['giant','bottom','repeat','vertical','pop']],['메뉴 여러 개',['list','stick','fat']]];
 const FORMD=[['그림 하나 크게',['dSpot','dMuo','dMori']],['그림 여러 개',['dClub','dShape','dHappy','dRitual']],['달력',['dCal']]],forms=()=>S.mode==='draw'?FORMD:FORM;
-const LAYN={dClub:'위아래 제목',dSpot:'큰 그림 하나',dShape:'바닥에 놓은 그림',dHappy:'가운데 제목',dMuo:'흰 여백',dCal:'달력',dRitual:'그림 다섯 개',dMori:'한 가지 색',circle:'동그라미',butter:'위 제목',arch:'둥근 제목',stripe:'줄무늬',split:'색 반반',classic:'대각선 제목',quiet:'여백',giant:'꽉 찬 글자',bottom:'아래 제목',repeat:'반복 제목',vertical:'세로 제목',pop:'네 칸',list:'가격표',stick:'스티커',fat:'그림 크게'};
+const LAYN={photo:'사진 배경',dClub:'위아래 제목',dSpot:'큰 그림 하나',dShape:'바닥에 놓은 그림',dHappy:'가운데 제목',dMuo:'흰 여백',dCal:'달력',dRitual:'그림 다섯 개',dMori:'한 가지 색',circle:'동그라미',butter:'위 제목',arch:'둥근 제목',stripe:'줄무늬',split:'색 반반',classic:'대각선 제목',quiet:'여백',giant:'꽉 찬 글자',bottom:'아래 제목',repeat:'반복 제목',vertical:'세로 제목',pop:'네 칸',list:'가격표',stick:'스티커',fat:'그림 크게'};
 const pickN={feel:0,hue:0,form:0};
 function newBox(){const op=(k,q,L,x)=>`<fieldset><legend>${q}</legend><div class="op">${L.map((o,i)=>`<label><input type="radio" name="${k}" value="${i}" ${pickN[k]===i?'checked':''} ${k==='form'&&S.mode!=='draw'&&i===2&&!many()?'disabled':''}><span>${x?.(o,i)||''}${o[0]}</span></label>`).join('')}</div>${k==='form'&&S.mode!=='draw'&&!many()?'<small>메뉴 여러 개는 메뉴를 2개 이상 적으면 고를 수 있어요.</small>':''}</fieldset>`;
  $('#newBox').innerHTML=op('feel','분위기',FEEL)+op('hue','색',HUE,(o,i)=>i?`<u>${o[1].map(c=>`<i style="background:${COLORS[c][1]}"></i>`).join('')}</u>`:'')+op('form','배치',forms())+'<button class="go">6개 만들기</button>'}
