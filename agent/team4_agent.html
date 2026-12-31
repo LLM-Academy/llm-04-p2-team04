@@ -716,7 +716,7 @@ $('#say').addEventListener('submit',async e=>{e.preventDefault();e.stopPropagati
  if(S.menus[0].img)W.push(['사진 보기',S.mode==='draw'?'그림 포스터라 사진은 안 넣어요':S.menus[0].cut?'디저트만 땄어요':'배경까지 써요']);
  if(x.photo)W.push(['사진 색 읽기',`${x.photo.names.join('·')} → ${COLORS[photoPicks(x.photo,PAL[Math.max(0,MOODS.indexOf(x.mood))])[0]][0]} 바탕이 잘 어울려요`]);
  if(ai){const k=fixesOf(x,posterText()).length;W.push(['맞춤법 보기',k?`고칠 곳 ${k}개`:'괜찮아요'])}
- W.push(['문구 쓰기',S.title||S.sub],['디자인 고르기',x.designs?.[S.mode]?.length?`설명서를 읽고 ${top3.length}개`:`${x.mood===MOODS[3]?'두루 어울리는':x.mood[0]+'에 맞는'} ${top3.length}개`+(mixed.length?`, 그중 ${mixed.length}개는 새로 섞었어요`:'')]);
+ W.push(['문구 쓰기',S.title||S.sub],['디자인 고르기',(x.designs?.[S.mode]?.length?`설명서를 읽고 ${top3.length}개`:`${x.mood===MOODS[3]?'두루 어울리는':x.mood[0]+'에 맞는'} ${top3.length}개`)+(mixed.length?`, 그중 ${mixed.length}개는 새로 섞었어요`:'')]);
  const all=pool().length,need=Math.min(all,14),line=n=>st(`포스터 그리는 중 ${Math.min(n,need)}/${need}`);line(0);
  const open=()=>{w.hidden=true;go.disabled=false;$('#pick').hidden=true;$('#rec').hidden=false;rec();scrollTo(0,0);$('#recH').focus()};
  let done=false;await ready;const run=job+1;
@@ -753,7 +753,7 @@ function useAnswers(x,A){for(const [q,a] of A){if(/가게 이름/.test(q)&&a.len
 function moneyIn(t){const o=new Set,U={만:1e4,천:1e3,백:100};for(const m of t.matchAll(/(\d[\d,]*(?:\.\d+)?)\s*(만|천)?\s*(?:(\d+)\s*(천|백))?/g))o.add(String(Math.round(+m[1].replace(/,/g,'')*(U[m[2]]||1)+(m[3]?m[3]*U[m[4]]:0))));
  for(const w of t.match(/[일이삼사오육칠팔구만천백]*[만천백]\s*원/g)||[]){let n=0,d=0;for(const c of w){const i='일이삼사오육칠팔구'.indexOf(c);if(i>=0)d=i+1;else if(U[c]){n+=(d||1)*U[c];d=0}}o.add(String(n))}return o}
 /* 글에 없으면 못 쓰는 말: 확인 안 된 자랑이나 효능 */
-const RISK=/신선|정성|전통|고소|부드러|부드럽|쫄깃|바삭|촉촉|새콤|갓 |직접 만|최고|최초|1위|유일|100\s*%|무첨가|무설탕|천연|유기농|수제|국내산|국산|효능|건강|다이어트|면역|치료|예방|할인|무료|공짜/g;
+const RISK=/신선|정성|전통|고소|부드러|부드럽|쫄깃|바삭|촉촉|새콤|갓 |직접 만|최고|최초|1위|유일|100\s*%|무첨가|무설탕|천연|유기농|수제|국내산|국산|효능|건강|다이어트|면역|치료|예방|할인|무료|공짜|풍미|진한|쫀득|상큼|향긋|풍부|담백|깊은|인기|베스트|시그니처|특제|비법|장인|엄선|프리미엄|명품|오늘만|오늘 하루|단 하루|이번 주만|당일|선착순|마감|품절|한정/g;
 /* 규칙으로 읽은 것(x)에 AI가 읽은 것(d)을 얹음. 글에 정말 있는 것만 받음 */
 function mergeAI(x,d,t){if(!d)return x;const sq=s=>String(s||'').replace(/\s+/g,''),T=sq(t),has=s=>sq(s)&&T.includes(sq(s)),won1=moneyIn(t);
  const M=(Array.isArray(d.menus)?d.menus:[]).map(m=>({n:has(m?.name)&&m.name.length<=20?m.name.trim():'',p:won1.has(String(m?.price||'').replace(/\D/g,''))?String(m.price).replace(/\D/g,''):''})).filter(m=>m.n||m.p).slice(0,3);
