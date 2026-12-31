@@ -74,7 +74,7 @@ module.exports = async (req, res) => {
   if (tooMany(String(req.headers['x-forwarded-for'] || '').split(',')[0])) return end(429, { no: 'many' });
   let b; try { b = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; } catch {}
   const t = b && Object.hasOwn(TASKS, b.task) && TASKS[b.task], text = b && typeof b.text === 'string' ? b.text.trim() : '';
-  if (!t || !text || text.length > (b.task === 'edit' ? 800 : 400)) return end(400, { no: 'input' });
+  if (!t || !text || text.length > 800) return end(400, { no: 'input' });
   try { return end(200, await callAI(guide()[b.task], text, t)); }
   catch (e) { if (!e.status) console.error('서버 오류', e.message); return end(e.status === 429 ? 429 : 502, { no: 'ai' }); }
 };
