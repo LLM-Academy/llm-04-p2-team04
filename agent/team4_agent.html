@@ -508,7 +508,7 @@ const style=i=>{const g=DESIGNS[i],c=colOf(g);return{f:{},b:{},k:{},tt:g[6],lay:
 function preview(i){const k=Object.fromEntries(KEYS.map(x=>[x,S[x]]));Object.assign(S,style(i));const h=draw1();Object.assign(S,k);return h}
 
 /* 시안 고르기 */
-const N=DESIGNS.length;/* 사진 28개 (그림은 지금 0개). 새로 만든 시안은 그 뒤에 붙음 */const span=(a,b)=>Array.from({length:b-a},(_,i)=>a+i),base0=()=>S.mode==='draw'?span(PN,N):span(0,PN),pool=()=>[...base0(),...fresh];let cards=[];const fitText=n=>n>1?'메뉴 1~3개':'메뉴 1개';
+const N=DESIGNS.length;/* 사진 28개 (그림은 지금 0개). 새로 만든 시안은 그 뒤에 붙음 */const span=(a,b)=>Array.from({length:b-a},(_,i)=>a+i),base0=()=>S.mode==='draw'?span(PN,N):span(0,PN),pool=()=>[...base0(),...mixed,...fresh];let cards=[];const fitText=n=>n>1?'메뉴 1~3개':'메뉴 1개';
 /* 포스터를 미리 그림 파일로 굳혀 두면 움직일 때 다시 그리지 않아 부드러움 */
 const setSeg=()=>{$$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));picked()};
 const RULE_NOTE=$('.ruleNote').textContent;
@@ -527,7 +527,7 @@ async function pics(first=[],on,only,idle){const me=++job,all=only||pool(),t=all
   if(!(PIC[i]&&KEY[i]===key)){let u=null;const h=preview(i);try{u=await raster(h);const m=new Image;m.src=u;await m.decode()}catch{}if(me!==job)return;const old=PIC[i];if(u){PIC[i]=u;KEY[i]=key;show(i);if(old)setTimeout(()=>URL.revokeObjectURL(old),2000)}else $$(`[data-pic="${i}"]`).forEach(e=>{e.classList.remove('wait');e.innerHTML=h})}else show(i);
   n++;if(!idle)$('#prog').textContent=n<t?`포스터 그리는 중 ${n}/${t}`:'누르면 그 디자인으로 이어서 고칠 수 있어요.';on?.(n)}}))}
 const cover=i=>`<div data-pic="${i}" style="background:${colOf(DESIGNS[i])[1]}">${PIC[i]?`<img src="${PIC[i]}" alt="" draggable="false" decoding="sync">`:''}</div>`;
-const whyOf=n=>{if(DWHY[n])return DWHY[n];if(WHY[n])return WHY[n];let i=MULTI.indexOf(n);if(i>=0)return MULTIW[i];for(const m of [R2.mood,...MOODS]){i=m[2].indexOf(n);if(i>=0)return m[3][i]}return''},why=()=>recs(R2.mood).map(whyOf);
+const whyOf=n=>{if(MIXWHY[n])return MIXWHY[n];if(DWHY[n])return DWHY[n];if(WHY[n])return WHY[n];let i=MULTI.indexOf(n);if(i>=0)return MULTIW[i];for(const m of [R2.mood,...MOODS]){i=m[2].indexOf(n);if(i>=0)return m[3][i]}return''},why=()=>recs(R2.mood).map(whyOf);
 function card1(i){const g=DESIGNS[i],w=why()[top3.indexOf(i)]||'';return`<button class="card${w?' best':''}" data-i="${i}" ${w?`data-rec="${i}"`:''} tabindex="-1" aria-label="${g[0]} 시안으로 만들기">${cover(i)}<span>${g[0]}<small>${fitText(g[5])}</small>${w?`<i>${w}</i>`:''}</span></button>`}
 function gallery(){R.innerHTML='<svg id="shB" aria-hidden="true"></svg>'+ord.map(card1).join('')+'<svg id="shF" aria-hidden="true"></svg>';cards=$$('#ring .card');cen=-1;wsize()}
 /* 추천 벽: 첫 화면과 같은 원기둥(반지름 1500, 축까지 750)을 덜 올려다봄. 벽 전체가 한 덩어리로 돎 */
@@ -665,16 +665,38 @@ const DREC=[['핑크 클럽','노랑 조각','달력 토마토','하늘색 클�
 const DWHY={'핑크 클럽':'핑크에 통통한 글자라 눈에 확 띄어요','노랑 조각':'노란 바탕이라 멀리서도 보여요','달력 토마토':'날짜가 달력 칸에 들어가요','하늘색 클럽':'그림 세 개가 가운데에 모여 있어요','초코 다섯 조각':'진한 초코 바탕에 그림이 또렷해요','미니멀 코발트':'한 가지 색이라 깔끔해요','달력':'행사 날짜가 달력처럼 보여요','해피 마켓':'날짜를 동그라미로 강조해요','보라 한 조각':'큰 그림 하나라 한눈에 들어와요','다섯 조각':'작은 그림이 흩어져 있어 귀여워요','모카':'차분한 색에 큰 그림 하나예요','종이 조각':'종이를 오려 붙인 느낌이에요','초록 한 조각':'한 가지 색이라 차분해요','벽돌 아침':'진한 벽돌색이라 따뜻해 보여요','미니멀 흑백':'여백이 넓어서 깔끔해요'};
 const recs0=m=>S.mode==='draw'?DREC[MOODS.indexOf(m)]:many()?MULTI:m[2];
 /* AI가 고른 것이 먼저, 모자라면 규칙으로 채움. 메뉴가 여러 개면 메뉴를 다 보여 주는 시안만 */
-const recs=m=>{const a=(R2?.designs?.[S.mode]||[]).filter(n=>S.mode==='draw'||!many()||MULTI.includes(n));return[...new Set([...a,...recs0(m)])].slice(0,6)};
+const recs=m=>{const a=(R2?.designs?.[S.mode]||[]).filter(n=>S.mode==='draw'||!many()||MULTI.includes(n));let L=[...new Set([...a,...recs0(m)])];const st=R2?.photo;if(st&&S.mode==='photo'){const bad=n=>{const g=DESIGNS.find(g=>g[0]===n);return g&&typeof g[3]==='number'&&bgScore(g[3],st)<-.3};L=[...L.filter(n=>!bad(n)),...L.filter(bad)]}
+ if(!mixNames.length)return L.slice(0,6);const o=[];for(let k=0;k<3;k++){if(L[k])o.push(L[k]);if(mixNames[k])o.push(mixNames[k])}return o.slice(0,6)};
 const WHY={'검정 여백':'까만 바탕에 여백이 넓어서 조용해 보여요','초코 클래식':'초코색 바탕이라 따뜻해 보여요','버건디 세로 제목':'세로로 선 제목이라 눈길이 가요','민트 메뉴판':'민트색 바탕에 가격이 한 줄씩 정리돼요','핑크 스티커':'핑크 바탕에 메뉴를 스티커처럼 붙여요'};
 let R2=null,top3=[],fresh=[];const shown=()=>[...fresh,...ord.map((i,k)=>[i,Math.abs(wrap(k-pos))]).sort((a,b)=>a[1]-b[1]).map(a=>a[0])];
 const card3=(i,b,t)=>`<button data-rec="${i}">${cover(i)}<b>${b}</b><span>${t}</span></button>`;
 const many=()=>S.menus.filter(m=>m.n).length>1;
+/* ===== 사진 색 읽기 =====
+   사진을 48×48로 줄여 이 브라우저 안에서만 색을 셈. 사진도 색 정보도 밖으로 보내지 않음 */
+const hsl=([r,g,b])=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0;if(d){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h=(h*60+360)%360}return[h,d?d/(1-Math.abs(2*l-1)||1):0,l]},Lstar=y=>(y>.008856?116*Math.cbrt(y)-16:903.3*y)/100;
+const hueName=(h,s,l)=>s<.14?(l>.8?'흰색':l<.25?'검정':'회색'):(s<.4&&l>.62||s<.8&&l>.72)&&h>=15&&h<75?'크림색':h<15||h>=345?(l>.7?'분홍':'빨강'):h<45?(l<.5?'갈색':'주황'):h<70?(l<.35?'갈색':'노랑'):h<165?'초록':h<255?'파랑':h<290?'보라':'분홍';
+function photoStat(src,cut){return new Promise(ok=>{const im=new Image;im.onerror=()=>ok(null);im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d');x.drawImage(im,0,0,48,48);const p=x.getImageData(0,0,48,48).data,G={};let n=0;
+  for(let j=0;j<p.length;j+=4){if(cut&&p[j+3]<128)continue;const q=[p[j],p[j+1],p[j+2]],[h,s,l]=hsl(q),g=G[hueName(h,s,l)]||=[0,0,0,0,0];g[0]++;g[1]+=lum('#'+q.map(v=>v.toString(16).padStart(2,'0')).join(''));g[2]+=Math.cos(h*Math.PI/180)*s;g[3]+=Math.sin(h*Math.PI/180)*s;g[4]+=s;n++}
+  if(n<40)return ok(null);/* 많이 나온 색 묶음 2개까지. 묶음마다 밝기와 색을 따로 봐야 초코 케이크에 초코 배경 같은 일이 안 생김 */
+  const parts=Object.entries(G).sort((a,b)=>b[1][0]-a[1][0]).filter((e,i)=>!i||i<2&&e[1][0]/n>=.18).map(([k,g])=>({name:k,w:g[0]/n,L:Lstar(g[1]/g[0]),hue:(Math.atan2(g[3],g[2])*180/Math.PI+360)%360,sat:g[4]/g[0]}));ok({names:parts.map(q=>q.name),parts})}catch{ok(null)}};im.src=src})}
+/* 배경색 점수: 사진의 색 묶음마다 밝기 차이가 나고 색이 반대쪽일수록 높음. 한 묶음이라도 색과 밝기가 비슷하면 묻히니까 크게 깎음 */
+function bgScore(i,st){const c=COLORS[i][1],[h,s]=hsl(rgb(c)),Lb=Lstar(lum(c));let v=0,W=0;for(const q of st.parts){const dL=Math.abs(Lb-q.L);let d=Math.abs(h-q.hue);if(d>180)d=360-d;const flat=q.sat<.15||s<.2;
+  if(q.w>=.2&&dL<.25&&(flat?q.sat<.15&&s<.2||dL<.12:d<40))return -1;v+=q.w*(Math.min(dL,.5)*1.2+(flat?.1:d<40?.1:d>140?.3:d>80?.2:.05));W+=q.w}return v/W}
+const photoPicks=(st,pal)=>COLORS.map((_,i)=>i).sort((a,b)=>bgScore(b,st)+(pal.includes(b)?.3:0)-bgScore(a,st)-(pal.includes(a)?.3:0));
+/* ===== 섞어서 만들기 =====
+   레퍼런스 시안만 보여 주면 누구에게나 같은 포스터가 나옴. 사장님 답(분위기, 메뉴 수)과 사진 색에 맞춰 배치, 글씨체, 색을 섞은 시안 3개를 추천에 같이 넣음 */
+let mixed=[],mixNames=[],MIXWHY={};const PAL=[[8,11,0,13,1,2],[6,1,10,12,2,9],[13,7,4,5,0,11],COLORS.map((_,i)=>i)];
+function mixNow(){mixed=[];mixNames=[];MIXWHY={};if(S.mode!=='photo'||!R2)return;const mi=Math.max(0,MOODS.indexOf(R2.mood)),F=FEEL[[2,0,1,3][mi]],st=R2.photo,pal=PAL[mi],multi=many(),
+  lays=multi?['stick','list']:[...new Set(R2.mood[2].map(n=>DESIGNS.find(g=>g[0]===n)?.[1]).filter(Boolean))],C=st?photoPicks(st,pal).slice(0,4):pal,used=new Set(DESIGNS.map(g=>[g[1],g[2],colOf(g)[1]].join())),all=[];
+ for(const l of lays)for(const f of F[1])for(const i of C){const c=COLORS[i];if(used.has([l,f,c[1]].join())||con(c[1],c[2])<4||l==='vertical'&&FONTS[f][3]==='손글씨')continue;all.push([l,f,i,Math.random()])}
+ const out=[],n=(k,v)=>out.filter(o=>o[k]===v).length;while(out.length<3&&all.length){const cost=a=>n(0,a[0])*3+n(1,a[1])*2+n(2,a[2])*4+(st?C.indexOf(a[2])*.5:0)+a[3];all.sort((a,b)=>cost(a)-cost(b));out.push(all.shift())}
+ out.forEach(([l,f,i],k)=>{const c=COLORS[i];let nm=`${c[0]} ${LAYN[l]}`;while(DESIGNS.some(g=>g[0]===nm))nm+=' 2';DESIGNS.push([nm,l,f,i,k%8,multi?3:1,F[2][k%F[2].length],`${LAYN[l]} · ${FONTS[f][0]}`]);mixed.push(DESIGNS.length-1);mixNames.push(nm);
+  MIXWHY[nm]=st?`사진 색(${st.names.join('·')})에 맞춰 ${c[0]} 바탕으로 골랐어요`:`${R2.mood===MOODS[3]?'':R2.mood[0]+'에 맞춰 '}${c[0]} 바탕과 ${FONTS[f][0]} 글씨를 섞었어요`})}
 function pick3(){const l=recs(R2.mood);top3=l.slice(0,6).map(n=>DESIGNS.findIndex(g=>g[0]===n));/* 첫 추천이 가운데, 둘째와 셋째가 양옆, 나머지 추천은 그 바깥 */ord=[3,1,0,2,4,5].map(k=>top3[k]).concat(base0()).filter((v,k,L)=>v>=0&&L.indexOf(v)===k);pos=2;goal=null;vel=0}
 function rec(){gallery();$('#fresh').hidden=!fresh.length;$('#six').innerHTML=fresh.map(i=>card3(i,DESIGNS[i][0],DESIGNS[i][7])).join('');
  $('#recH').textContent=`이 ${top3.length}개를 추천해요`;
  const M=S.menus.filter(m=>m.n||m.p).map(m=>[m.n,won(m.p)].filter(Boolean).join(' ')).join(', '),P=S.menus[0];
- $('#recGot').innerHTML=`<div>${modeSeg()}</div>`+[['홍보 방향',R2.plan||''],['디저트',M],['손님',R2.mood===MOODS[3]?'':R2.mood[0]],['문구',S.title||S.sub,S.sub===S.auto&&!S.title&&!R2.say?'<button type="button" class="undo" data-copy="1">다른 문구</button>':''],['사진',S.mode==='draw'?'':P.img?(P.cut?'디저트만 땄어요':'배경까지 썼어요'):'없어서 예시 그림을 썼어요',S.mode==='photo'&&P.raw?'<button type="button" class="undo" data-bgx="1">배경 되살리기</button>':S.mode==='photo'&&P.img&&!P.cut?'<button type="button" class="undo" data-bgx="1">배경 지우기</button>':'']].filter(x=>x[1]).map(x=>`<div data-g="${x[0]}"${x[2]?' data-btn="1"':''}><dt>${x[0]}</dt><dd>${esc(x[1])}${x[2]?' '+x[2]:''}</dd></div>`).join('');
+ $('#recGot').innerHTML=`<div>${modeSeg()}</div>`+[['홍보 방향',R2.plan||''],['디저트',M],['손님',R2.mood===MOODS[3]?'':R2.mood[0]],['문구',S.title||S.sub,S.sub===S.auto&&!S.title&&!R2.say?'<button type="button" class="undo" data-copy="1">다른 문구</button>':''],['사진',S.mode==='draw'?'':P.img?(P.cut?'디저트만 땄어요':'배경까지 썼어요')+(R2.photo?`, 사진 색은 ${R2.photo.names.join('·')}`:''):'없어서 예시 그림을 썼어요',S.mode==='photo'&&P.raw?'<button type="button" class="undo" data-bgx="1">배경 되살리기</button>':S.mode==='photo'&&P.img&&!P.cut?'<button type="button" class="undo" data-bgx="1">배경 지우기</button>':'']].filter(x=>x[1]).map(x=>`<div data-g="${x[0]}"${x[2]?' data-btn="1"':''}><dt>${x[0]}</dt><dd>${esc(x[1])}${x[2]?' '+x[2]:''}</dd></div>`).join('');
  aiNote();
  const q=S.menus.findIndex(m=>m.n&&!m.p),a=!S.menus.some(m=>m.n)?['n0','디저트 이름이 뭐예요?','예: 흑임자 푸딩']:q>=0?['p'+q,`${S.menus[q].n} 가격이 얼마예요?`,'5500']:!S.shop?['shop','가게 이름이 뭐예요?','포스터에 적을 이름']:null;
  $('#recAsk').hidden=!a;$('#recAsk').innerHTML=a?`<label>${esc(a[1])}<input type="text" name="${a[0]}" placeholder="${a[2]}" autocomplete="off"></label><button class="go">넣기</button>`:''}
@@ -689,11 +711,12 @@ $('#say').addEventListener('submit',async e=>{e.preventDefault();e.stopPropagati
  /* 먼저 되묻기: 질문이 있으면 여기서 멈추고 답을 받음. 답이 있으면 글 끝에 붙여 AI가 한 번 더 읽음 */
  const Q=asksOf(ai,say);if(Q.length){w.hidden=true;ANS=await askUser(Q);w.hidden=false;
   if(ANS.length){say2=say+'\n사장님 답\n'+ANS.map(([q,a])=>`- ${q} → ${a}`).join('\n');st('AI가 답을 읽는 중');const ai2=await AI.ask('read',say2,1200);if(ai2)ai=ai2;else ANS.miss=true}}
- const x=mergeAI(readSay(say),ai,say2);if(ANS.miss)useAnswers(x,ANS);if(ANS.length)W.push(['되묻기',`답 ${ANS.length}개를 반영했어요`]);x.small=small0;R2=x;fresh=[];DESIGNS.length=PIC.length=KEY.length=N;load(x);pick3();$('#newBox').hidden=true;$('#newOpen').setAttribute('aria-expanded',false);
+ const x=mergeAI(readSay(say),ai,say2);if(ANS.miss)useAnswers(x,ANS);if(ANS.length)W.push(['되묻기',`답 ${ANS.length}개를 반영했어요`]);x.small=small0;x.photo=S.menus[0].img&&S.mode==='photo'?await photoStat(S.menus[0].img,S.menus[0].cut):null;R2=x;fresh=[];DESIGNS.length=PIC.length=KEY.length=N;load(x);mixNow();pick3();$('#newBox').hidden=true;$('#newOpen').setAttribute('aria-expanded',false);
  const m=x.menus.map(m=>[m.n,won(m.p)].filter(Boolean).join(' ')).join(', ');if(m)W.push(['글 읽기',m]);
  if(S.menus[0].img)W.push(['사진 보기',S.mode==='draw'?'그림 포스터라 사진은 안 넣어요':S.menus[0].cut?'디저트만 땄어요':'배경까지 써요']);
+ if(x.photo)W.push(['사진 색 읽기',`${x.photo.names.join('·')} → ${COLORS[photoPicks(x.photo,PAL[Math.max(0,MOODS.indexOf(x.mood))])[0]][0]} 바탕이 잘 어울려요`]);
  if(ai){const k=fixesOf(x,posterText()).length;W.push(['맞춤법 보기',k?`고칠 곳 ${k}개`:'괜찮아요'])}
- W.push(['문구 쓰기',S.title||S.sub],['디자인 고르기',x.designs?.[S.mode]?.length?`설명서를 읽고 ${top3.length}개`:`${x.mood===MOODS[3]?'두루 어울리는':x.mood[0]+'에 맞는'} ${top3.length}개`]);
+ W.push(['문구 쓰기',S.title||S.sub],['디자인 고르기',x.designs?.[S.mode]?.length?`설명서를 읽고 ${top3.length}개`:`${x.mood===MOODS[3]?'두루 어울리는':x.mood[0]+'에 맞는'} ${top3.length}개`+(mixed.length?`, 그중 ${mixed.length}개는 새로 섞었어요`:'')]);
  const all=pool().length,need=Math.min(all,14),line=n=>st(`포스터 그리는 중 ${Math.min(n,need)}/${need}`);line(0);
  const open=()=>{w.hidden=true;go.disabled=false;$('#pick').hidden=true;$('#rec').hidden=false;rec();scrollTo(0,0);$('#recH').focus()};
  let done=false;await ready;const run=job+1;
@@ -788,7 +811,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-spell]');i
 $('#priv').hidden=!AI.on;
 const other=()=>pics([],null,S.mode==='draw'?span(0,PN):span(PN,N),true);
 /* 사진으로 / 그림으로 */
-function setMode(m){if(S.mode===m)return;S.mode=m;setSeg();if(!$('#pick').hidden){olive(true);return}fresh=[];DESIGNS.length=PIC.length=KEY.length=N;if(!$('#rec').hidden){pick3();rec();const run=job+1;pics([...new Set([...top3,...shown()])]).then(()=>{if(job===run&&!$('#rec').hidden)other()});return}
+function setMode(m){if(S.mode===m)return;S.mode=m;setSeg();if(!$('#pick').hidden){olive(true);return}fresh=[];DESIGNS.length=PIC.length=KEY.length=N;mixNow();if(!$('#rec').hidden){pick3();rec();const run=job+1;pics([...new Set([...top3,...shown()])]).then(()=>{if(job===run&&!$('#rec').hidden)other()});return}
  const i=DESIGNS.findIndex(g=>g[0]===recs(R2?.mood||MOODS[3])[0]);Object.assign(S,style(i));S.pick=i;S.cat='';files();draw();strip();pics()}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-mode],[data-copy],[data-bgx]');if(!b)return;const d=b.dataset;
  if(d.mode){const inMake=!$('#make').hidden;setMode(d.mode);($(`${inMake?'#files ':'#recGot '}[data-mode="${d.mode}"]`)||b).focus({preventScroll:true});return}
@@ -809,7 +832,7 @@ function make6(){const F=FEEL[pickN.feel],used=new Set(DESIGNS.map(g=>[g[1],g[2]
  for(const l of forms()[pickN.form][1])for(const f of F[1])for(const c of C){if(used.has([l,f,c[1]].join())||con(c[1],c[2])<4||['split','bottom'].includes(l)&&con(c[3],c[2])<3||['repeat','vertical'].includes(l)&&FONTS[f][3]==='손글씨')continue;all.push([l,f,c,Math.random()])}
  const out=[],n=(k,v)=>out.filter(o=>o[k]===v).length;
  while(out.length<6&&all.length){const cost=a=>n(0,a[0])*3+n(1,a[1])*2+n(2,a[2])*4+(a[2][0].endsWith('반전')?.8:0)+a[3];all.sort((a,b)=>cost(a)-cost(b));out.push(all.shift())}
- const from=DESIGNS.length;out.forEach(([l,f,c],k)=>DESIGNS.push([`새 시안 ${from-N+k+1}`,l,f,c,(from+k)%8,FORM[2][1].includes(l)||isDraw(l)?3:1,F[2][(from+k)%F[2].length],`${LAYN[l]} · ${FONTS[f][0]}`]));
+ const from=DESIGNS.length;out.forEach(([l,f,c],k)=>DESIGNS.push([`새 시안 ${from-N-mixed.length+k+1}`,l,f,c,(from+k)%8,FORM[2][1].includes(l)||isDraw(l)?3:1,F[2][(from+k)%F[2].length],`${LAYN[l]} · ${FONTS[f][0]}`]));
  return out.map((_,k)=>from+k)}
 $('#newOpen').addEventListener('click',()=>{const o=$('#newBox').hidden;$('#newBox').hidden=!o;$('#newOpen').setAttribute('aria-expanded',o);if(o){if(S.mode!=='draw'&&!many()&&pickN.form===2)pickN.form=0;newBox();$('#newBox').scrollIntoView({behavior:calm?'auto':'smooth',block:'center'});$('#newBox input:checked').focus({preventScroll:true})}});
 $('#newBox').addEventListener('change',e=>{pickN[e.target.name]=+e.target.value});
