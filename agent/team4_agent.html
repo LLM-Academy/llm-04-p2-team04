@@ -778,7 +778,7 @@ document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;
 let lt;const later=()=>{clearTimeout(lt);lt=setTimeout(()=>$('#pick').hidden?pics():olive(true),$('#pick').hidden?900:60)};
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.f===undefined||!t.files[0])return;const r=new FileReader;r.onload=()=>setPhoto(+t.dataset.f,r.result);r.readAsDataURL(t.files[0])});
 function setPhoto(i,src){return new Promise(ok=>{const im=new Image;im.onerror=()=>{$('#cap').textContent='이 사진은 열 수 없어요. JPG나 PNG로 올려 주세요.';ok()};im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=40;const x=c.getContext('2d');x.drawImage(im,0,0,40,40);const p=x.getImageData(0,0,40,40).data;let n=0;for(let j=3;j<p.length;j+=4)if(p[j]<40)n++;Object.assign(S.menus[i],{img:src,cut:n>80,raw:null});files();draw();later();ok()};im.src=src})}
-/* 한 줄 입력 → 읽기 → 빠진 것 묻기 → 시안 6개 추천. AI를 연결하면 readSay와 MOODS 자리를 AI가 맡음 */
+/* 한 줄 입력 → 읽기 → 빠진 것 묻기 → 시안 3개 추천. AI를 연결하면 readSay와 MOODS 자리를 AI가 맡음 */
 const MOODS=[['젊은 손님',/젊|대학생|[12]0대|인스타|힙|트렌디|톡톡/,['꽉 찬 글자','버건디 큰 글자','초록 꽉 찬 글자','초코 큰 글자','세로 제목','토마토 아치'],['글자가 커서 멀리서도 보여요','길쭉한 글자가 위아래로 크게 보여요','초록 바탕에 큰 글자라 시원해요','초코색 바탕에 길쭉한 큰 글자예요','세로로 선 제목이라 눈길이 가요','빨간 바탕에 제목이 둥글게 휘어요']],
 ['아이와 가족',/아이|어린이|가족|귀엽|귀여|엄마/,['핑크 버터','옐로 버터','핑크 아치','파란 아치','토마토 아치','아치'],['핑크 바탕에 둥근 글자라 귀여워요','노란 바탕이라 밝아요','핑크 바탕에 제목이 둥글게 휘어요','둥글게 휜 손글씨라 다정해 보여요','빨간 바탕이라 눈에 잘 띄어요','제목이 디저트를 감싸서 한눈에 들어와요']],
 ['고급스러운 느낌',/고급|선물|어르신|부모|정성|수제|차분|깔끔|우아/,['여백','클래식','버터','초록 클래식','버건디 클래식','베이지 버터'],['여백이 넓어서 차분해 보여요','명조 글씨라 고급스러워요','차분한 청회색이라 디저트가 돋보여요','진한 초록이라 차분해요','버건디 바탕이라 깊이 있어 보여요','베이지 바탕이라 은은해요']],
@@ -816,7 +816,8 @@ const recs0=m=>S.mode==='draw'?DREC[MOODS.indexOf(m)]||DREC[3]:many()?MULTI:m[2]
 const recs=m=>{const a=(R2?.designs?.[S.mode]||[]).filter(n=>S.mode==='draw'||!many()||MULTI.includes(n));let L=[...new Set([...a,...recs0(m)])];const st=R2?.photo;if(st&&S.mode==='photo'){const bad=n=>{const g=DESIGNS.find(g=>g[0]===n);return g&&typeof g[3]==='number'&&bgScore(g[3],st)<-.3};L=[...L.filter(n=>!bad(n)),...L.filter(bad)]}
  /* 따뜻한 느낌이면 차가운 바탕(그린, 블루, 화이트, 블루그레이, 라벤더, 민트, 검정)을 뒤로 */
  if(m===MOODS[4]&&S.mode==='photo'){const cold=n=>{const g=DESIGNS.find(g=>g[0]===n);return g&&[0,2,3,5,9,10,11].includes(g[3])};L=[...L.filter(n=>!cold(n)),...L.filter(cold)]}
- if(!mixNames.length)return L.slice(0,6);const o=[];for(let k=0;k<3;k++){if(L[k])o.push(L[k]);if(mixNames[k])o.push(mixNames[k])}return o.slice(0,6)};
+ /* 추천은 3개만: 레퍼런스 디자인 2개 + 새로 섞은 시안 1개. 섞은 것이 없으면 레퍼런스 3개 */
+ return(mixNames.length?[L[0],L[1],mixNames[0]]:L).filter(Boolean).slice(0,3)};
 const WHY={'검정 여백':'까만 바탕에 여백이 넓어서 조용해 보여요','초코 클래식':'초코색 바탕이라 따뜻해 보여요','버건디 세로 제목':'세로로 선 제목이라 눈길이 가요','민트 메뉴판':'민트색 바탕에 가격이 한 줄씩 정리돼요','핑크 스티커':'핑크 바탕에 메뉴를 스티커처럼 붙여요'};
 let R2=null,top3=[],fresh=[];const shown=()=>[...fresh,...ord.map((i,k)=>[i,Math.abs(wrap(k-pos))]).sort((a,b)=>a[1]-b[1]).map(a=>a[0])];
 const card3=(i,b,t)=>`<button data-rec="${i}">${cover(i)}<b>${b}</b><span>${t}</span></button>`;
@@ -842,7 +843,7 @@ function mixNow(){mixed=[];mixNames=[];MIXWHY={};if(S.mode!=='photo'||!R2)return
  const out=[],n=(k,v)=>out.filter(o=>o[k]===v).length;while(out.length<3&&all.length){const cost=a=>n(0,a[0])*3+n(1,a[1])*2+n(2,a[2])*4+(st?C.indexOf(a[2])*.5:0)+a[3];all.sort((a,b)=>cost(a)-cost(b));out.push(all.shift())}
  out.forEach(([l,f,i],k)=>{const c=COLORS[i];let nm=`${c[0]} ${LAYN[l]}`;while(DESIGNS.some(g=>g[0]===nm))nm+=' 2';DESIGNS.push([nm,l,f,i,k%8,multi?3:1,F[2][k%F[2].length],`${LAYN[l]} · ${FONTS[f][0]}`]);mixed.push(DESIGNS.length-1);mixNames.push(nm);
   MIXWHY[nm]=st?`사진 색(${st.names.join('·')})에 맞춰 ${c[0]} 바탕으로 골랐어요`:`${R2.mood===MOODS[3]?'':R2.mood[0]+'에 맞춰 '}${c[0]} 바탕과 ${FONTS[f][0]} 글씨를 섞었어요`})}
-function pick3(){const l=recs(R2.mood);top3=l.slice(0,6).map(n=>DESIGNS.findIndex(g=>g[0]===n));/* 첫 추천이 가운데, 둘째와 셋째가 양옆, 나머지 추천은 그 바깥 */ord=[3,1,0,2,4,5].map(k=>top3[k]).filter((v,k,L)=>v>=0&&L.indexOf(v)===k);pos=2;goal=null;vel=0}
+function pick3(){const l=recs(R2.mood);top3=l.slice(0,6).map(n=>DESIGNS.findIndex(g=>g[0]===n));/* 첫 추천이 가운데, 둘째와 셋째가 양옆, 나머지 추천은 그 바깥 */ord=[3,1,0,2,4,5].map(k=>top3[k]).filter((v,k,L)=>v>=0&&L.indexOf(v)===k);pos=Math.max(0,ord.indexOf(top3[0]));goal=null;vel=0}
 function rec(){gallery();$('#fresh').hidden=!fresh.length;$('#six').innerHTML=fresh.map(i=>card3(i,DESIGNS[i][0],DESIGNS[i][7])).join('');
  $('#recH').textContent=`이 ${top3.length}개를 추천해요`;
  const M=S.menus.filter(m=>m.n||m.p).map(m=>[m.n,won(m.p)].filter(Boolean).join(' ')).join(', '),P=S.menus[0];
@@ -866,7 +867,7 @@ $('#say').addEventListener('submit',async e=>{e.preventDefault();e.stopPropagati
  if(S.menus[0].img)W.push(['사진 보기',S.mode==='draw'?'그림 포스터라 사진은 안 넣어요':S.menus[0].cut?'디저트만 땄어요':'배경까지 써요']);
  if(x.photo)W.push(['사진 색 읽기',`${x.photo.names.join('·')} → ${COLORS[photoPicks(x.photo,PAL[Math.max(0,MOODS.indexOf(x.mood))])[0]][0]} 바탕이 잘 어울려요`]);
  if(ai){const k=fixesOf(x,posterText()).length;W.push(['맞춤법 보기',k?`고칠 곳 ${k}개`:'괜찮아요'])}
- W.push(['문구 쓰기',S.title||S.sub],['디자인 고르기',(x.designs?.[S.mode]?.length?`설명서를 읽고 ${top3.length}개`:`${x.mood===MOODS[3]?'두루 어울리는':x.mood[0]+'에 맞는'} ${top3.length}개`)+(mixed.length?`, 그중 ${mixed.length}개는 새로 섞었어요`:'')]);
+ W.push(['문구 쓰기',S.title||S.sub],['디자인 고르기',(x.designs?.[S.mode]?.length?`설명서를 읽고 ${top3.length}개`:`${x.mood===MOODS[3]?'두루 어울리는':x.mood[0]+'에 맞는'} ${top3.length}개`)+(top3.some(i=>mixed.includes(i))?`, 그중 ${top3.filter(i=>mixed.includes(i)).length}개는 새로 섞었어요`:'')]);
  const all=pool().length,need=Math.min(all,14),line=n=>st(`포스터 그리는 중 ${Math.min(n,need)}/${need}`);line(0);
  const open=()=>{w.hidden=true;go.disabled=false;$('#pick').hidden=true;$('#rec').hidden=false;rec();scrollTo(0,0);$('#recH').focus()};
  let done=false;await ready;const run=job+1;
